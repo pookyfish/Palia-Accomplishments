@@ -1,4 +1,4 @@
-h<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -65,9 +65,11 @@ h1 b{font-weight:700;color:var(--gold)}
 .card-b .chips{display:flex;flex-wrap:wrap;gap:3px}
 .card-b .chip{font-size:12px;padding:3px 7px}
 
-.scard{background:var(--bg2);border:1px solid var(--brd);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;transition:all .12s;min-height:42px;justify-content:center}
+.scard{background:var(--bg2);border:1px solid var(--brd);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;transition:all .12s;min-height:42px;justify-content:center;position:relative}
 .scard:hover{border-color:var(--gold);background:var(--bg3)}
 .scard.nc{opacity:.45}.scard.hid{background:var(--hid);border-color:var(--coral)}
+.scard.done{opacity:.6}
+.scard.done::after{content:'\2713';position:absolute;top:4px;right:6px;color:var(--green);font-size:14px;}
 .scard .sc-name{font-weight:700;font-size:15px;color:var(--t1);line-height:1.3}
 .scard .sc-desc{font-size:13px;color:var(--t2);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .scard .sc-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
@@ -75,9 +77,30 @@ h1 b{font-weight:700;color:var(--gold)}
 .tg-c{background:rgba(90,138,58,.15);color:var(--green)}.tg-n{background:rgba(128,128,128,.1);color:var(--t3)}
 .tg-h{background:rgba(184,80,64,.15);color:var(--coral)}.tg-e{background:rgba(122,90,152,.15);color:var(--purple)}
 
-.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--bg3);border:1px solid var(--brd);border-radius:5px;font-size:13px;color:var(--t1);cursor:pointer;transition:all .1s;line-height:1.3}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--bg3);border:1px solid var(--brd);border-radius:5px;font-size:13px;color:var(--t1);cursor:pointer;transition:all .1s;line-height:1.3;position:relative}
 .chip:hover{border-color:var(--gold)}
 .chip.nc{opacity:.45}.chip.hid{background:var(--hid);border-color:var(--coral)}
+.chip.done{opacity:.6}
+.chip.done::after{content:'\2713';position:absolute;top:2px;right:4px;color:var(--green);font-size:12px;}
+
+/* clickable check square inside each item */
+.check{width:14px;height:14px;border:2px solid var(--t1);border-radius:3px;display:inline-block;margin-right:6px;flex-shrink:0;cursor:pointer;position:relative;vertical-align:middle}
+.check.done{background:var(--gold);border-color:var(--gold)}
+.check.done::after{content:'\2713';position:absolute;top:-1px;left:2px;font-size:10px;color:#000}
+
+/* group header checkbox */
+.group-check{width:16px;height:16px;border:2px solid var(--t1);border-radius:3px;display:inline-block;margin-right:6px;cursor:pointer;flex-shrink:0;position:relative;vertical-align:middle}
+.group-check.done{background:var(--gold);border-color:var(--gold)}
+.group-check.partial{background:var(--t2);border-color:var(--t2)}
+.group-check.done::after,.group-check.partial::after{content:'\2713';position:absolute;top:0;left:3px;font-size:12px;color:#000}
+
+/* per-grid "check all" header */
+.grid-header{display:flex;align-items:center;gap:4px;margin-bottom:4px;font-size:13px;color:var(--t1)}
+.grid-header .grid-check{width:16px;height:16px;border:2px solid var(--t1);border-radius:3px;cursor:pointer;position:relative;flex-shrink:0}
+.grid-header .grid-check.done{background:var(--gold);border-color:var(--gold)}
+.grid-header .grid-check.done::after{content:'\2713';position:absolute;top:0;left:3px;font-size:12px;color:#000}
+.grid-header .grid-check.indeterminate{background:var(--t2);border-color:var(--t2)}
+
 .chip .tn{font-weight:600;white-space:nowrap}
 .chip .tier{font-family:'Crimson Pro',serif;font-weight:700;font-size:9px;padding:0 3px;border-radius:2px;flex-shrink:0}
 .t1{background:rgba(90,138,58,.18);color:var(--green)}.t2{background:rgba(64,112,160,.18);color:var(--blue)}
@@ -118,6 +141,7 @@ h1 b{font-weight:700;color:var(--gold)}
     <div class="stats">
       <div><div class="sn">311</div><div class="sl">Counted</div></div>
       <div><div class="sn">121</div><div class="sl">Not Counted</div></div>
+      <div><div class="sn" id="checkedCount">0</div><div class="sl">Checked</div></div>
       <div><div class="sn">12</div><div class="sl">Hidden</div></div>
     </div>
   </header>
@@ -142,6 +166,10 @@ h1 b{font-weight:700;color:var(--gold)}
       <span class="rc" id="rc"></span>
     </div>
   </div>
+  <div class="check-all-container" style="margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+    <input type="checkbox" id="checkAll">
+    <label for="checkAll" style="cursor:pointer;font-size:14px;color:var(--t1);user-select:none;">Check All</label>
+  </div>
   <div id="out"></div>
   <footer class="footer">Palia Accomplishment Database &middot; Patch 0.200</footer>
 </div>
@@ -151,6 +179,144 @@ const D=[{"achievement_id": "GoldEarnedStage1", "title": "Gotta Get Paid I", "gr
 
 document.querySelectorAll('.tdot[data-theme]').forEach(d=>{d.addEventListener('click',()=>{document.querySelectorAll('.tdot[data-theme]').forEach(x=>x.classList.remove('on'));d.classList.add('on');document.body.setAttribute('data-theme',d.dataset.theme);try{localStorage.setItem('pat',d.dataset.theme)}catch(e){}});});
 try{const s=localStorage.getItem('pat');if(s){document.body.setAttribute('data-theme',s);document.querySelectorAll('.tdot[data-theme]').forEach(d=>d.classList.toggle('on',d.dataset.theme===s))}}catch(e){}
+
+// track user-checked accomplishments using localStorage (persists across sessions)
+let checked=new Set();
+(function(){
+  try{
+    const stored=localStorage.getItem('checked');
+    if(stored){JSON.parse(stored).forEach(id=>checked.add(id));}
+  }catch(e){}
+  updateCheckedStat();
+})();
+
+function saveChecked(){
+  try{localStorage.setItem('checked',JSON.stringify([...checked]));}catch(e){}
+  updateCheckedStat();
+  go(); // re-render filtered list so group headers refresh
+}
+
+function updateCheckedStat(){
+  const el=document.getElementById('checkedCount');
+  if(el) el.textContent = checked.size;
+  // also keep the "check all" box in sync whenever the count changes
+  updateCheckAllBox();
+  updateGridBoxes();
+}
+
+function updateCheckAllBox(){
+  const box=document.getElementById('checkAll');
+  if(!box) return;
+  const all = checked.size>0 && checked.size===D.length;
+  box.checked = all;
+  // show indeterminate when some but not all are selected
+  box.indeterminate = checked.size>0 && checked.size < D.length;
+}
+
+// refresh each per-grid "check all" checkbox based on its child items
+function updateGridBoxes(){
+  document.querySelectorAll('.grid').forEach(grid=>{
+    const box = grid.querySelector('.grid-check');
+    if(!box) return;
+    const chips = grid.querySelectorAll('.chip, .scard');
+    let total = 0, done = 0;
+    chips.forEach(ch=>{
+      const id = ch.dataset.id;
+      if(!id) return;
+      total++;
+      if(checked.has(id)) done++;
+    });
+    const all = total>0 && done===total;
+    box.classList.toggle('done', all);
+    box.classList.toggle('indeterminate', done>0 && done<total);
+    box.checked = all;
+  });
+}
+
+function toggleAll(checkedState){
+  if(checkedState){
+    D.forEach(d=>checked.add(d.achievement_id));
+  } else {
+    checked.clear();
+  }
+  saveChecked();
+}
+
+function attachDoneHandlers(){
+  // individual chips/cards
+  document.querySelectorAll('.chip, .scard').forEach(el=>{
+    if(el._doneListenerAdded) return;
+    el._doneListenerAdded=true;
+    const check = el.querySelector('.check');
+    if(check){
+      check.addEventListener('click', e=>{
+        e.stopPropagation();
+        e.preventDefault();
+        const id = el.dataset.id;
+        if(!id) return;
+        if(checked.has(id)){
+          checked.delete(id);
+          el.classList.remove('done');
+          check.classList.remove('done');
+        } else {
+          checked.add(id);
+          el.classList.add('done');
+          check.classList.add('done');
+        }
+        saveChecked();
+      });
+    }
+  });
+  // group header checkboxes
+  document.querySelectorAll('.group-check').forEach(el=>{
+    if(el._groupListenerAdded) return;
+    el._groupListenerAdded=true;
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      e.preventDefault();
+      const card = el.closest('.card');
+      if(!card) return;
+      const gid = card.dataset.group;
+      if(!gid) return;
+      const items = D.filter(d=>d.group_id===gid);
+      const allDone = items.every(d=>checked.has(d.achievement_id));
+      items.forEach(d=>{
+        if(allDone) checked.delete(d.achievement_id);
+        else checked.add(d.achievement_id);
+      });
+      saveChecked();
+      go();
+    });
+  });
+  // per-grid header checkboxes
+  document.querySelectorAll('.grid').forEach(grid=>{
+    const header = grid.querySelector('.grid-header');
+    if(!header || header._gridListenerAdded) return;
+    header._gridListenerAdded = true;
+    header.addEventListener('click', e=>{
+      const box = grid.querySelector('.grid-check');
+      if(!box) return;
+      const checkedState = box.classList.contains('done');
+      const newState = !checkedState;
+      const chips = grid.querySelectorAll('.chip, .scard');
+      chips.forEach(ch=>{
+        const id = ch.dataset.id;
+        if(!id) return;
+        if(newState){
+          checked.add(id);
+          ch.classList.add('done');
+          const c = ch.querySelector('.check'); if(c) c.classList.add('done');
+        } else {
+          checked.delete(id);
+          ch.classList.remove('done');
+          const c = ch.querySelector('.check'); if(c) c.classList.remove('done');
+        }
+      });
+      saveChecked();
+    });
+  });
+}
+
 
 function evt(d){
   if(d.tags.some(t=>t.includes('MajiMarket')))return'Maji';
@@ -166,20 +332,25 @@ function chip(d){
   let c=['chip'];
   if(!d.counts_toward_total)c.push('nc');
   if(d.is_hidden)c.push('hid');
+  if(checked.has(d.achievement_id)) c.push('done');
   let tier=d.tier>0?'<span class="tier t'+Math.min(d.tier,5)+'">'+d.tier+'</span>':'';
-  return '<span class="'+c.join(' ')+'" data-id="'+d.achievement_id+'">'+tier+'<span class="tn">'+d.title+'</span></span>';
+  return '<span class="'+c.join(' ')+'" data-id="'+d.achievement_id+'">'+
+           '<span class="check'+(checked.has(d.achievement_id)?' done':'')+'"></span>'+tier+
+           '<span class="tn">'+d.title+'</span></span>';
 }
 
 function scard(d){
   let c=['scard'];
   if(!d.counts_toward_total)c.push('nc');
   if(d.is_hidden)c.push('hid');
+  if(checked.has(d.achievement_id)) c.push('done');
   let tags='';
   if(d.counts_toward_total)tags+='<span class="tg tg-c">\u2713 Counts</span>';
   else tags+='<span class="tg tg-n">\u2717</span>';
   if(d.is_hidden)tags+='<span class="tg tg-h">Hidden</span>';
   let e=evt(d);if(e)tags+='<span class="tg tg-e">'+e+'</span>';
   return '<div class="'+c.join(' ')+'" data-id="'+d.achievement_id+'">'+
+    '<span class="check'+(checked.has(d.achievement_id)?' done':'')+'"></span>'+
     '<div class="sc-name">'+d.title+'</div>'+
     '<div class="sc-desc">'+(d.locked_desc||d.unlocked_desc||'')+'</div>'+
     '<div class="sc-tags">'+tags+'</div></div>';
@@ -209,7 +380,21 @@ document.addEventListener('click',e=>{
   pop.style.left=x+'px';pop.style.top=y+'px';
 });
 
-function tc(el){el.classList.toggle('shut');el.nextElementSibling.classList.toggle('open')}
+// track which groups are expanded
+const openGroups=new Set();
+
+function tc(el){
+  const card=el.closest('.card');
+  if(card){
+    const gid=card.dataset.group;
+    if(gid){
+      if(openGroups.has(gid)) openGroups.delete(gid);
+      else openGroups.add(gid);
+    }
+  }
+  el.classList.toggle('shut');
+  el.nextElementSibling.classList.toggle('open');
+}
 
 function render(filtered){
   const groups={},standalone=[];
@@ -222,25 +407,50 @@ function render(filtered){
   let h='';
   const gk=Object.keys(groups).sort();
   if(gk.length>0){
-    h+='<div class="sec">Tiered Groups <span>'+gk.length+'</span></div><div class="grid">';
+    // compute overall status for this grid (tiered groups)
+    const totalItems = filtered.filter(d=>d.group_id).length;
+    const doneItems = filtered.filter(d=>d.group_id && checked.has(d.achievement_id)).length;
+    const gridAllDone = totalItems>0 && doneItems===totalItems;
+    const gridPartial = doneItems>0 && doneItems<totalItems;
+    h+='<div class="sec">Tiered Groups <span>'+gk.length+'</span></div>'+
+       '<div class="grid">'+
+       '<div class="grid-header"><span class="grid-check'+(gridAllDone? ' done':'')+(gridPartial? ' indeterminate':'')+'"></span><span>Check All</span></div>';
     gk.forEach(gid=>{
       const m=groups[gid];
       const gt=gid.replace(/([A-Z])/g,' $1').replace(/^\s/,'').trim();
-      h+='<div class="card"><div class="card-h shut" onclick="tc(this)">'+
+      const isAllDone = m.every(d=>checked.has(d.achievement_id));
+      const doneCount=m.filter(d=>checked.has(d.achievement_id)).length;
+      const groupClass = isAllDone ? 'done' : (doneCount>0 ? 'partial' : '');
+      if(isAllDone){
+        // ensure collapsed when everything finished
+        openGroups.delete(gid);
+      }
+      const shut = isAllDone || !openGroups.has(gid) ? 'shut' : '';
+      const openClass = (!isAllDone && openGroups.has(gid)) ? 'open' : '';
+      h+='<div class="card" data-group="'+gid+'"><div class="card-h '+shut+'" onclick="tc(this)">'+
+        '<span class="group-check '+groupClass+'"></span>'+
         '<svg class="card-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 9 6 6 6-6"/></svg>'+
         '<span class="card-t">'+gt+'</span>'+
         '<span class="card-c">'+m.length+'</span>'+
-        '</div><div class="card-b"><div class="chips">'+m.map(chip).join('')+'</div></div></div>';
+        '</div><div class="card-b '+openClass+'"><div class="chips">'+m.map(chip).join('')+'</div></div></div>';
     });
     h+='</div>';
   }
   if(standalone.length>0){
-    h+='<div class="sec">Standalone <span>'+standalone.length+'</span></div><div class="grid">';
+    const totalItems = standalone.length;
+    const doneItems = standalone.filter(d=>checked.has(d.achievement_id)).length;
+    const gridAllDone = totalItems>0 && doneItems===totalItems;
+    const gridPartial = doneItems>0 && doneItems<totalItems;
+    h+='<div class="sec">Standalone <span>'+standalone.length+'</span></div>'+
+       '<div class="grid">'+
+       '<div class="grid-header"><span class="grid-check'+(gridAllDone? ' done':'')+(gridPartial? ' indeterminate':'')+'"></span><span>Check All</span></div>';
     h+=standalone.map(scard).join('');
     h+='</div>';
   }
   document.getElementById('out').innerHTML=h;
   document.getElementById('rc').textContent=filtered.length+'/'+D.length;
+  attachDoneHandlers();
+  updateCheckedStat();
 }
 
 function go(){
@@ -264,6 +474,15 @@ function go(){
 
 document.getElementById('search').addEventListener('input',go);
 document.querySelectorAll('.fb').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));b.classList.add('on');go()});});
+
+// wire the global "Check All" checkbox after DOM elements exist
+const checkAllBox = document.getElementById('checkAll');
+if(checkAllBox){
+  checkAllBox.addEventListener('change', e=>toggleAll(e.target.checked));
+  // initialize its state based on restored checked set
+  updateCheckAllBox();
+}
+
 go();
 </script>
 <script data-goatcounter="https://pookyfish.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
